@@ -1,0 +1,14 @@
+{
+  "name": "webos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebOS: a tiny operating system in one HTML file",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "electron ."
+  },
+  "devDependencies": {
+    "electron": "latest"
+  }
+}
