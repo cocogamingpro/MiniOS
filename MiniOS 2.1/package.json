@@ -1,0 +1,13 @@
+{
+  "name": "webos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebOS desktop app",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "latest"
+  }
+}
