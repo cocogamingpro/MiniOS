@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WebOS</title>
+<meta name="description" content="WebOS: a tiny operating system in one HTML file, with a desktop, file explorer, bin, notepad, terminal, browser, and network and battery indicators.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E💻%3C/text%3E%3C/svg%3E">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg1:#cddcff;--bg2:#ecd9ff;--win:#fff;--fg:#1d2433;--mut:#667089;--acc:#3b6df0;--bar:#f0f3fb;--bd:#d3d9e6;--sel:#dce6ff;--hov:#eaeffb;--tbg:#0d1522;--tfg:#b8f2d0;--tdir:#7ab4ff;--err:#ff8f8f;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg1:#111830;--bg2:#2e1a4a;--win:#1c2130;--fg:#e8ebf3;--mut:#9aa3b8;--acc:#7a9cff;--bar:#161a27;--bd:#313a52;--sel:#2b3a66;--hov:#252c40;--bad:#ff8f8f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg1:#111830;--bg2:#2e1a4a;--win:#1c2130;--fg:#e8ebf3;--mut:#9aa3b8;--acc:#7a9cff;--bar:#161a27;--bd:#313a52;--sel:#2b3a66;--hov:#252c40;--bad:#ff8f8f}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg1);color:var(--fg);font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#desk{flex:1;min-height:0;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--bg1),var(--bg2))}
+.tb,.ic,.it,.btn,#bar{user-select:none;-webkit-user-select:none}
+#icons{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.ic{width:78px;text-align:center;padding:6px 2px;border-radius:8px;cursor:pointer;touch-action:manipulation}
+.ic:hover,.it:hover{background:var(--hov)}
+.ic b{display:block;font-size:34px;font-weight:400}.ic span{font-size:12px}
+.win{position:absolute;display:flex;flex-direction:column;background:var(--win);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.28);overflow:hidden}
+.win[hidden]{display:none}
+.tb{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bar);border-bottom:1px solid var(--bd);cursor:move;touch-action:none}
+.tb h4{flex:1;margin:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{font:inherit;font-size:13px;color:var(--fg);background:var(--win);border:1px solid var(--bd);border-radius:6px;padding:4px 9px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--hov)}.btn.on{background:var(--sel);border-color:var(--acc)}
+.tb .btn{padding:0 8px;line-height:20px}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.tool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--bd)}
+.mut,.path{color:var(--mut);font-size:12px}
+.path{padding:5px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;border-bottom:1px solid var(--bd)}
+.grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;padding:10px;align-content:start}
+.it{text-align:center;padding:8px 4px;border-radius:8px;cursor:pointer}
+.it.sel{background:var(--sel);outline:1px solid var(--acc)}
+.it i{display:block;font-style:normal;font-size:34px}
+.it span{display:block;font-size:12px;word-break:break-all}
+.it input{width:100%;box-sizing:border-box;font:inherit;font-size:12px;text-align:center;color:var(--fg);background:var(--win);border:1px solid var(--acc);border-radius:4px;outline:0}
+.empty{grid-column:1/-1;color:var(--mut);text-align:center;padding:24px}
+.list{flex:1;overflow:auto}
+.list .row{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--bd)}
+.list .nm{flex:1;min-width:0;word-break:break-all}
+.list .mut{max-width:35%;word-break:break-all}
+textarea{flex:1;border:0;outline:0;resize:none;padding:10px;background:var(--win);color:var(--fg);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.term{display:block;overflow:auto;padding:8px;background:var(--tbg);color:var(--tfg);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.term .l{white-space:pre-wrap;word-break:break-word}
+.term .d{color:var(--tdir)}.term .e{color:var(--err)}
+.term .row{display:flex;gap:6px}
+.term input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit}
+#bar{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bar);border-top:1px solid var(--bd)}
+#launch{display:flex;gap:4px;padding-right:8px;border-right:1px solid var(--bd)}
+#tasks{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto}
+#clock{color:var(--mut);font-variant-numeric:tabular-nums}
+.tray{font-size:12px;white-space:nowrap;color:var(--mut)}.tray.bad{color:var(--bad);font-weight:600}
+.bar2{flex-wrap:nowrap}.bar2 input{flex:1;min-width:60px;font:inherit;color:var(--fg);background:var(--hov);border:1px solid var(--bd);border-radius:14px;padding:5px 10px;outline:0}.bar2 input:focus{border-color:var(--acc)}
+.bar2 select{font:inherit;font-size:12px;color:var(--fg);background:var(--win);border:1px solid var(--bd);border-radius:6px;padding:4px;max-width:96px}
+.view{flex:1;min-height:0;position:relative}.view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.start{position:absolute;inset:0;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--win)}.start[hidden]{display:none}
+.start h3,.start p{margin:0}.start h3{font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.tile{padding:14px 8px}
+.note{padding:5px 10px;font-size:12px;color:var(--mut);border-top:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<div id="desk"><div id="icons"></div></div>
+<div id="bar"><span id="launch"></span><span id="tasks"></span><span id="net" class="tray"></span><span id="bat" class="tray"></span><span id="clock"></span></div>
+<script>
+(()=>{
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},$=s=>document.querySelector(s);
+const seed=()=>({t:'d',c:{Documents:{t:'d',c:{'readme.txt':{t:'f',x:'Welcome to WebOS!\nCreate folders and .txt files in Files, or open the Terminal and type help.'}}},Pictures:{t:'d',c:{}},'hello.txt':{t:'f',x:'Hello, world!'}}});
+let fs,bin=[],wins=[],z=1,binW;
+try{const s=JSON.parse(localStorage.getItem('webos'));if(s&&s.fs){fs=s.fs;bin=s.bin||[]}}catch(e){}
+fs=fs||seed();
+const save=()=>{try{localStorage.setItem('webos',JSON.stringify({fs,bin}))}catch(e){}};
+const views=new Set(),refresh=()=>views.forEach(f=>f());
+const has=(d,k)=>Object.hasOwn(d.c,k);
+const parse=(p,cwd)=>{p=p.replace(/^~/,'/');const a=p[0]=='/'?[]:[...cwd];for(const s of p.split('/')){if(!s||s=='.')continue;s=='..'?a.pop():a.push(s)}return a};
+const get=a=>{let n=fs;for(const s of a){if(n.t!='d'||!has(n,s))return null;n=n.c[s]}return n};
+const str=a=>'/'+a.join('/');
+const mk=(a,node)=>{const n=a[a.length-1],p=get(a.slice(0,-1));if(!n||n=='__proto__')return'invalid name';if(!p||p.t!='d')return'no such folder';if(has(p,n))return n+' already exists';p.c[n]=node;save();refresh();return''};
+const del=a=>{const n=a[a.length-1],p=get(a.slice(0,-1));if(!n||!p||p.t!='d'||!has(p,n))return'no such file or folder';bin.push({n,node:p.c[n],from:a.slice(0,-1)});delete p.c[n];save();refresh();return''};
+const unbin=i=>{const b=bin[i];let p=get(b.from),n=b.n;if(!p||p.t!='d')p=fs;while(has(p,n))n+=' (restored)';p.c[n]=b.node;bin.splice(i,1);save();refresh();return n};
+const uniq=(d,b,x='')=>{let n=b+x,i=2;while(has(d,n))n=b+' '+(i++)+x;return n};
+const desk=$('#desk');
+const foc=w=>{w.el.hidden=false;w.el.style.zIndex=++z;wins.forEach(x=>x.btn.classList.toggle('on',x===w))};
+
+function win(title,icon,W,H,onClose){
+const el=E('div','win'),tb=E('div','tb'),bm=E('button','btn','–'),bx=E('button','btn','✕'),body=E('div','body'),btn=E('button','btn',icon+' '+title),k=wins.length%6,w={el,btn,body};
+const dw=desk.clientWidth,dh=desk.clientHeight,ww=Math.min(W,dw-8),hh=Math.min(H,dh-8);
+Object.assign(el.style,{width:ww+'px',height:hh+'px',left:Math.max(4,Math.min(60+k*28,dw-ww-4))+'px',top:Math.max(4,Math.min(16+k*28,dh-hh-4))+'px'});
+tb.append(E('h4',0,icon+' '+title),bm,bx);el.append(tb,body);desk.append(el);$('#tasks').append(btn);wins.push(w);
+el.addEventListener('pointerdown',()=>foc(w));
+bm.onclick=()=>{el.hidden=true;btn.classList.remove('on')};
+w.close=bx.onclick=()=>{el.remove();btn.remove();wins=wins.filter(x=>x!==w);onClose&&onClose()};
+btn.onclick=()=>btn.classList.contains('on')&&!el.hidden?bm.onclick():foc(w);
+tb.onpointerdown=e=>{if(e.target.closest('button'))return;const ox=e.clientX-el.offsetLeft,oy=e.clientY-el.offsetTop;tb.setPointerCapture(e.pointerId);tb.onpointermove=m=>{el.style.left=Math.min(Math.max(m.clientX-ox,40-el.offsetWidth),desk.clientWidth-40)+'px';el.style.top=Math.min(Math.max(m.clientY-oy,0),desk.clientHeight-30)+'px'};tb.onpointerup=()=>{tb.onpointermove=null}};
+foc(w);return w}
+
+function explorer(p=[]){
+let cwd=p,sel=null,edit=null,busy=0;
+const w=win('Files','📁',500,360,()=>views.delete(draw)),tool=E('div','tool'),pe=E('div','path'),grid=E('div','grid');
+w.body.append(tool,pe,grid);
+const dir=()=>get(cwd),go=a=>{cwd=a;sel=edit=null;draw()};
+const open=n=>{const a=[...cwd,n];dir().c[n].t=='d'?go(a):editor(a)};
+const add=t=>{const d=dir(),n=t=='d'?uniq(d,'New folder'):uniq(d,'New file','.txt');d.c[n]=t=='d'?{t:'d',c:{}}:{t:'f',x:''};save();sel=edit=n;refresh()};
+const rename=(o,nn)=>{nn=nn.trim().replace(/\//g,'-');const d=dir(),f=d.c[o];if(f&&f.t=='f'&&nn&&!/\.\w+$/.test(nn))nn+='.txt';if(!f||!nn||nn=='.'||nn=='..'||nn=='__proto__'||nn==o||has(d,nn))return;d.c[nn]=f;delete d.c[o];sel=nn;save()};
+[['Up',()=>cwd.length&&go(cwd.slice(0,-1))],['Open',()=>sel&&open(sel)],['New folder',()=>add('d')],['New .txt',()=>add('f')],['Rename',()=>{if(sel){edit=sel;draw()}}],['Delete',()=>{if(sel){const n=sel;sel=null;del([...cwd,n])}}]].forEach(([t,f])=>{const b=E('button','btn',t);b.onclick=f;tool.append(b)});
+const draw=()=>{if(busy)return;busy=1;let d=dir();if(!d||d.t!='d'){cwd=[];d=fs}
+pe.textContent=str(cwd);grid.textContent='';
+const ks=Object.keys(d.c).sort((a,b)=>(d.c[a].t==d.c[b].t?0:d.c[a].t=='d'?-1:1)||a.localeCompare(b));
+if(!ks.length)grid.append(E('div','empty','This folder is empty'));
+ks.forEach(n=>{const it=E('div','it'+(n==sel?' sel':''));it.append(E('i',0,d.c[n].t=='d'?'📁':'📄'));
+if(n==edit){const inp=E('input');inp.value=n;let done=0;const fin=ok=>{if(done)return;done=1;if(ok)rename(n,inp.value);edit=null;refresh()};inp.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')fin(1);if(e.key=='Escape')fin(0)};inp.onblur=()=>fin(1);inp.ondblclick=e=>e.stopPropagation();it.append(inp);setTimeout(()=>{inp.focus();inp.select()})}else it.append(E('span',0,n));
+it.onclick=()=>{sel=n;[...grid.children].forEach(x=>x.classList.toggle('sel',x===it))};it.ondblclick=()=>open(n);grid.append(it)});
+busy=0};
+grid.onclick=e=>{if(e.target==grid){sel=null;[...grid.children].forEach(x=>x.classList.remove('sel'))}};
+views.add(draw);draw()}
+
+function editor(a){
+const w=win(a[a.length-1],'📝',440,320),tool=E('div','tool'),ta=E('textarea'),st=E('span','mut',str(a)),sv=E('button','btn','Save'),f=get(a);
+ta.value=f&&f.t=='f'?f.x:'';ta.spellcheck=false;
+sv.onclick=()=>{const n=get(a);if(n&&n.t=='f'){n.x=ta.value;save();st.textContent='Saved at '+new Date().toLocaleTimeString()}else st.textContent='This file no longer exists'};
+ta.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=='s'){e.preventDefault();sv.click()}};
+tool.append(sv,st);w.body.append(tool,ta)}
+
+function openBin(){
+if(binW&&wins.includes(binW))return foc(binW);
+const w=binW=win('Bin','🗑️',460,300,()=>views.delete(draw)),tool=E('div','tool'),list=E('div','list'),em=E('button','btn','Empty Bin');
+em.onclick=()=>{bin=[];save();refresh()};tool.append(em);w.body.append(tool,list);
+const draw=()=>{list.textContent='';if(!bin.length)list.append(E('div','empty','The Bin is empty'));
+bin.forEach((x,i)=>{const r=E('div','row'),rs=E('button','btn','Restore'),dl=E('button','btn','Delete forever');
+rs.onclick=()=>unbin(i);dl.onclick=()=>{bin.splice(i,1);save();refresh()};
+r.append(E('span','nm',(x.node.t=='d'?'📁 ':'📄 ')+x.n),E('span','mut','from '+str(x.from)),rs,dl);list.append(r)})};
+views.add(draw);draw()}
+
+function browser(q){
+const w=win('Browser','🌐',680,440),bar=E('div','tool bar2'),view=E('div','view'),st=E('div','start'),fr=E('iframe'),addr=E('input'),eng=E('select'),tiles=E('div','tiles'),
+note=E('div','note','Blank page? That site may not allow being shown inside another page. Use the ↗ button to open it in a new tab.'),
+S={Wikipedia:t=>'https://en.wikipedia.org/w/index.php?search='+t,'Internet Archive videos':t=>'https://archive.org/search?query='+t+'&and[]=mediatype%3A%22movies%22',Bing:t=>'https://www.bing.com/search?q='+t,DuckDuckGo:t=>'https://duckduckgo.com/?q='+t,Google:t=>'https://www.google.com/search?igu=1&q='+t};
+let h=[],i=-1;
+fr.title='Web page';fr.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation');fr.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';fr.allowFullscreen=true;fr.referrerPolicy='strict-origin-when-cross-origin';
+Object.keys(S).forEach(k=>eng.append(new Option(k)));eng.title='Search engine';
+addr.placeholder='Search, or paste a link (YouTube and Vimeo play here)';addr.spellcheck=false;
+const toURL=s=>{let m;if(m=s.match(/(?:youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/))return'https://www.youtube-nocookie.com/embed/'+m[1];if(m=s.match(/vimeo\.com\/(?:\S*\/)?(\d+)/))return'https://player.vimeo.com/video/'+m[1];if(/^https?:\/\/\S+$/i.test(s))return s;if(/^[\w-]+(\.[\w-]+)+(:\d+)?(\/\S*)?$/.test(s))return'https://'+s;return S[eng.value](encodeURIComponent(s))};
+const bp=E('div','start'),bt=E('p'),bb=E('button','btn','Open in a new tab');bb.style.alignSelf='flex-start';bb.onclick=()=>xb.click();bp.hidden=true;
+bp.append(E('h3',0,'This site can’t open in this window'),bt,E('p','mut','YouTube and Vimeo video links play in this window. Wikipedia and many other sites open here too.'),bb);
+const BL=/(^|\.)(google\.[a-z.]+|youtube\.com|bing\.com|duckduckgo\.com|facebook\.com|instagram\.com|twitter\.com|x\.com|reddit\.com|linkedin\.com|netflix\.com|amazon\.[a-z.]+|tiktok\.com|github\.com)$/i;
+const show=u=>{let hn='';try{hn=new URL(u).hostname}catch(e){}const bl=BL.test(hn)&&!/\/(embed|plugins)\b/.test(u);st.hidden=!!u;bp.hidden=!bl;fr.hidden=!u||bl;note.hidden=fr.hidden;fr.src=!u||bl?'about:blank':u;addr.value=u;bt.textContent=hn+' does not allow being shown inside another page.'};
+const go=s=>{s=s.trim();const u=s&&toURL(s);h=h.slice(0,i+1);h.push(u);i=h.length-1;show(u)};
+const mv=d=>{if(h[i+d]!==undefined){i+=d;show(h[i])}};
+[['←','Back',()=>mv(-1)],['→','Forward',()=>mv(1)],['↻','Reload',()=>show(h[i]||'')],['⌂','Home',()=>go('')]].forEach(([t,n,f])=>{const b=E('button','btn',t);b.title=n;b.onclick=f;bar.append(b)});
+const xb=E('button','btn','↗');xb.title='Open in a new tab';xb.onclick=()=>{const u=h[i];if(u)window.open(u.replace('youtube-nocookie.com/embed/','youtube.com/watch?v=').replace('player.vimeo.com/video/','vimeo.com/'),'_blank','noopener,noreferrer')};
+bar.append(addr,eng,xb);
+[['📚','Wikipedia','https://en.wikipedia.org/wiki/Main_Page'],['🖼️','Wikimedia Commons','https://commons.wikimedia.org/'],['🏛️','Internet Archive','https://archive.org/']].forEach(([a,n,u])=>{const b=E('button','btn tile',a+' '+n);b.onclick=()=>go(u);tiles.append(b)});
+st.append(E('h3',0,'Search or watch'),E('p','mut','Type a search above, or paste a YouTube or Vimeo link to play it here. Choose Internet Archive videos in the list to search for videos you can watch in this window.'),tiles);
+addr.onkeydown=e=>{if(e.key=='Enter')go(addr.value)};addr.onfocus=()=>addr.select();
+view.append(st,bp,fr);w.body.append(bar,view,note);
+q?go(q):show('')}
+
+function term(){
+const w=win('Terminal','🖥️',560,340),b=w.body,row=E('div','row'),pr=E('span'),inp=E('input');
+b.classList.add('term');inp.spellcheck=false;inp.autocapitalize='off';inp.autocomplete='off';row.append(pr,inp);b.append(row);
+let cwd=[],hist=[],hi=0;
+const P=s=>parse(s,cwd),ps=()=>pr.textContent='user@webos:'+str(cwd)+'$',
+out=(t,c)=>{b.insertBefore(typeof t=='string'?E('div','l '+(c||''),t):t,row);b.scrollTop=b.scrollHeight},
+need=p=>{const n=get(P(p));if(!n)throw p+': no such file or folder';return n};
+const place=(A,mv,nm)=>{if(A.length<2)throw'usage: '+nm+' source destination';const s=P(A[0]),d=P(A[1]);need(A[0]);if(!s.length)throw nm+': invalid source';let t=d;const dn=get(d);if(dn&&dn.t=='d')t=[...d,s[s.length-1]];if(get(t))throw nm+': destination already exists';if(t.length>s.length&&s.every((x,i)=>t[i]==x))throw nm+': cannot put a folder inside itself';const e=mk(t,mv?get(s):JSON.parse(JSON.stringify(get(s))));if(e)throw nm+': '+e;if(mv){delete get(s.slice(0,-1)).c[s[s.length-1]];save();refresh()}};
+const C={
+help(){return'Commands:\n  ls [folder]       list files\n  cd <folder>       change folder (cd .. goes up)\n  pwd               show current folder\n  mkdir <name>      make a folder\n  touch <name>      make an empty file, e.g. touch notes.txt\n  cat <file>        show a file\n  echo hi > f.txt   write text to a file (>> appends)\n  cp <a> <b>        copy a file or folder\n  mv <a> <b>        move or rename\n  rm <name>         move to the Bin\n  bin               list the Bin\n  restore <name>    take an item out of the Bin\n  emptybin          empty the Bin for good\n  tree, open <name>, browse <link or search>, status, history, date, whoami, clear, exit'},
+pwd(){return str(cwd)},
+cd(A){const t=P(A[0]||'/'),n=get(t);if(!n||n.t!='d')throw'cd: '+(A[0]||'/')+': not a folder';cwd=t},
+ls(A){const p=A[0]||'.',n=need(p);if(n.t=='f')return p;const d=E('div','l'),k=Object.keys(n.c).sort();k.forEach(x=>d.append(E('span',n.c[x].t=='d'?'d':'',x+(n.c[x].t=='d'?'/':'')+'  ')));return k.length?d:''},
+mkdir(A){if(!A.length)throw'usage: mkdir <name>';A.forEach(x=>{const e=mk(P(x),{t:'d',c:{}});if(e)throw'mkdir: '+e})},
+touch(A){if(!A.length)throw'usage: touch <name>';A.forEach(x=>{const p=P(x);if(!get(p)){const e=mk(p,{t:'f',x:''});if(e)throw'touch: '+e}})},
+cat(A){if(!A.length)throw'usage: cat <file>';return A.map(x=>{const n=need(x);if(n.t!='f')throw x+': is a folder';return n.x}).join('\n')},
+echo(A,raw){const m=raw.match(/^([\s\S]*?)\s*(>>?)\s*(\S+)\s*$/);let t=(m?m[1]:raw).replace(/^(["'])([\s\S]*)\1$/,'$2');if(!m)return t;const p=P(m[3]);let n=get(p);if(!n){const e=mk(p,{t:'f',x:''});if(e)throw'echo: '+e;n=get(p)}if(n.t!='f')throw'echo: '+m[3]+' is a folder';n.x=m[2]=='>>'?n.x+(n.x?'\n':'')+t:t;save();refresh()},
+rm(A){if(!A.length)throw'usage: rm <name>';return A.map(x=>{const e=del(P(x));if(e)throw'rm: '+x+': '+e;return'Moved to Bin: '+x}).join('\n')},
+cp(A){place(A,0,'cp')},
+mv(A){place(A,1,'mv')},
+tree(A){const L=[],walk=(n,pre)=>{const k=Object.keys(n.c).sort();k.forEach((x,i)=>{const l=i==k.length-1,c=n.c[x];L.push(pre+(l?'└─ ':'├─ ')+x+(c.t=='d'?'/':''));if(c.t=='d')walk(c,pre+(l?'   ':'│  '))})},n=need(A[0]||'.');if(n.t!='d')throw'tree: not a folder';walk(n,'');return L.join('\n')},
+open(A){const n=need(A[0]||'.'),p=P(A[0]||'.');n.t=='d'?explorer(p):editor(p)},
+bin(){return bin.length?bin.map(x=>x.n+'   (from '+str(x.from)+')').join('\n'):'The Bin is empty'},
+restore(A){const i=bin.map(x=>x.n).lastIndexOf(A[0]);if(i<0)throw'restore: not in the Bin: '+(A[0]||'');return'Restored '+unbin(i)},
+emptybin(){bin=[];save();refresh();return'Bin emptied'},
+history(){return hist.map((x,i)=>(i+1)+'  '+x).join('\n')},
+date(){return new Date().toString()},
+whoami(){return'user'},
+clear(){b.querySelectorAll('.l').forEach(x=>x.remove())},
+browse(A,raw){browser(raw)},
+status(){return $('#net').textContent+'\n'+$('#bat').textContent},
+exit(){w.close()}
+};
+const run=line=>{out(pr.textContent+' '+line);line=line.trim();if(!line)return;hist.push(line);hi=hist.length;
+const g=get(cwd);if(!g||g.t!='d')cwd=[];
+const m=line.match(/^(\S+)\s*([\s\S]*)$/),cmd=m[1],raw=m[2],A=(raw.match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(x=>x.replace(/^(["'])([\s\S]*)\1$/,'$2')).filter(x=>x[0]!='-');
+try{if(!Object.hasOwn(C,cmd))throw cmd+': command not found (type help)';const r=C[cmd](A,raw);if(r!=null&&r!=='')out(r)}catch(e){out(String(e),'e')}};
+inp.onkeydown=e=>{
+if(e.key=='Enter'){const v=inp.value;inp.value='';run(v);ps()}
+else if(e.key=='ArrowUp'){e.preventDefault();if(hi>0)inp.value=hist[--hi]}
+else if(e.key=='ArrowDown'){e.preventDefault();hi=Math.min(hi+1,hist.length);inp.value=hist[hi]||''}
+else if(e.key=='Tab'){e.preventDefault();const t=inp.value.split(' '),l=t.pop(),i=l.lastIndexOf('/'),dp=l.slice(0,i+1),n=get(P(dp||'.')),pf=l.slice(i+1);if(t.length&&n&&n.t=='d'){const c=Object.keys(n.c).filter(k=>k.startsWith(pf));if(c.length==1){t.push(dp+c[0]+(n.c[c[0]].t=='d'?'/':''));inp.value=t.join(' ')}}}};
+b.onclick=()=>{if(!getSelection().toString())inp.focus()};
+ps();out('WebOS terminal — type help to list commands');setTimeout(()=>inp.focus())}
+
+[['📁','Files',()=>explorer()],['🖥️','Terminal',()=>term()],['🗑️','Bin',()=>openBin()],['🌐','Browser',()=>browser()]].forEach(([i,n,f])=>{
+const ic=E('div','ic');ic.append(E('b',0,i),E('span',0,n));ic.ondblclick=f;$('#icons').append(ic);
+const b=E('button','btn',i);b.title=n;b.onclick=f;$('#launch').append(b)});
+const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,3e4);
+const tray=(el,t,tt,c)=>{el.textContent=t;el.title=tt;el.className='tray'+(c?' '+c:'')};
+const nEl=$('#net'),bEl=$('#bat'),cn=navigator.connection;
+const net=()=>{const t=cn&&cn.effectiveType;navigator.onLine?tray(nEl,'📶 Online'+(t?' ('+t.toUpperCase()+')':''),'Connected to a network'+(cn&&cn.downlink?', about '+cn.downlink+' Mbit/s':''),''):tray(nEl,'⚠️ Offline','No network connection','bad')};
+addEventListener('online',net);addEventListener('offline',net);cn&&cn.addEventListener&&cn.addEventListener('change',net);net();
+const nb=()=>tray(bEl,'🔋 n/a','Battery status is not available in this browser or window','');
+try{navigator.getBattery().then(b=>{const u=()=>{const p=Math.round(b.level*100);tray(bEl,(b.charging?'⚡ ':'🔋 ')+p+'%',b.charging?'Charging':'On battery',!b.charging&&p<=20?'bad':'')};['levelchange','chargingchange'].forEach(e=>b.addEventListener(e,u));u()}).catch(nb)}catch(e){nb()}
+explorer();term();
+})();
+</script>
+</body>
+</html>
